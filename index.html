@@ -9,6 +9,9 @@
 <meta property="og:title" content="Drew Vergara — Founder of OFFEKT" />
 <meta property="og:description" content="Games, interactive experiences, and the AI underneath. Story and technology, with some fun & mechanics." />
 <meta name="theme-color" content="#EDEDEA" />
+<link rel="icon" href="favicon.ico" sizes="48x48" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,8 +39,6 @@
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 body{
   background:var(--paper);
@@ -94,7 +95,7 @@ a:focus-visible,button:focus-visible{
 .site-head{
   position:fixed;
   top:0;left:0;right:0;
-  z-index:80;
+  z-index:96; /* stays above the About pop-over */
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -121,7 +122,8 @@ a:focus-visible,button:focus-visible{
   transform-origin:right;
   transition:transform .45s var(--ease);
 }
-.site-nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.site-nav a:hover::after,
+.site-nav a.is-current::after{transform:scaleX(1);transform-origin:left}
 .head-status{display:flex;align-items:center;gap:.5rem;color:#fff;opacity:.85}
 .head-status .dot{
   width:7px;height:7px;border-radius:50%;
@@ -133,7 +135,9 @@ a:focus-visible,button:focus-visible{
 @media (max-width:720px){.head-status span{display:none}}
 
 /* ============================================================
-   HERO — full-bleed dither canvas, type lives in the texture
+   HERO — full-bleed dither canvas, type lives in the texture.
+   The whole site is this one screen: the work row floats near
+   its bottom edge and About opens over it.
    ============================================================ */
 .hero{
   position:relative;
@@ -141,6 +145,11 @@ a:focus-visible,button:focus-visible{
   height:100svh;
   min-height:540px;
   overflow:hidden;
+  /* work-row tile width: nine tiles across most of the page, capped by
+     height so the row never grows tall enough to bury the name */
+  --tile:clamp(5.25rem, min(calc((100vw - 2 * var(--gutter) - 16px) / 9), 13svh), 8.75rem);
+  /* height the row and the lede take up at the bottom of the hero */
+  --dock-space:calc(1.25rem + 4.2 * clamp(.95rem, 1.4vw, 1.1rem) + 1.1rem + var(--tile) * 1.25 + 3.6rem);
 }
 .hero canvas{
   position:absolute;inset:0;
@@ -160,6 +169,7 @@ a:focus-visible,button:focus-visible{
 .hero.no-gl .hero-fallback{
   position:absolute;inset:0;
   width:auto;height:auto;
+  padding:5.5rem 0 var(--dock-space); /* sits between the header and the work row */
   clip-path:none;
   white-space:normal;
   display:flex;
@@ -172,7 +182,7 @@ a:focus-visible,button:focus-visible{
   line-height:.88;
   letter-spacing:.01em;
 }
-.hero-fallback span{font-size:clamp(4rem, 19vw, 17rem);display:block}
+.hero-fallback span{font-size:clamp(3rem, min(19vw, calc((100svh - 5.5rem - var(--dock-space)) / 1.8)), 17rem);display:block}
 
 .hero-meta{
   position:absolute;
@@ -183,6 +193,7 @@ a:focus-visible,button:focus-visible{
   align-items:flex-end;
   gap:1rem;
   z-index:5;
+  animation:settle .9s ease .3s both;
 }
 .hero-meta .lede{
   max-width:22ch;
@@ -190,27 +201,9 @@ a:focus-visible,button:focus-visible{
   line-height:1.4;
   font-weight:500;
 }
-.hero-meta .lede em{font-style:normal;color:var(--ultra)}
 .hero-coords{text-align:right;color:var(--muted);display:flex;flex-direction:column;gap:.35rem;align-items:flex-end}
-.scroll-cue{
-  display:inline-flex;align-items:center;gap:.5rem;
-  color:var(--ink);
-}
-.scroll-cue::after{
-  content:"";
-  width:1px;height:34px;
-  background:var(--ink);
-  animation:drop 1.8s var(--ease) infinite;
-}
-@keyframes drop{
-  0%{transform:scaleY(0);transform-origin:top}
-  45%{transform:scaleY(1);transform-origin:top}
-  55%{transform:scaleY(1);transform-origin:bottom}
-  100%{transform:scaleY(0);transform-origin:bottom}
-}
-@media (prefers-reduced-motion:reduce){.scroll-cue::after{animation:none}}
 @media (max-width:720px){
-  .hero-coords .coord-line{display:none}
+  .hero-coords{display:none}
 }
 
 /* hint label inside hero, top-left under header */
@@ -219,402 +212,184 @@ a:focus-visible,button:focus-visible{
   top:5.2rem;left:var(--gutter);
   color:var(--muted);
   z-index:5;
+  animation:settle .9s ease .3s both;
 }
+@keyframes settle{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* ============================================================
-   PULL QUOTE — editorial interlude
+   WORK ROW — every project as one strip of 4:5 tiles, floating
+   centered over the bottom of the hero, just above the lede
    ============================================================ */
-.pull{
-  border-top:1px solid var(--ink);
-  border-bottom:1px solid var(--ink);
-  padding:clamp(3.5rem,9vh,6rem) var(--gutter);
-  text-align:center;
-}
-.pull blockquote{
-  font-family:var(--display);
-  font-size:clamp(1.9rem,5.6vw,4.4rem);
-  line-height:1.05;
-  letter-spacing:.01em;
-  max-width:18ch;
-  margin:0 auto;
-}
-.pull blockquote .ultra{color:var(--ultra)}
-.pull figcaption{
-  margin-top:1.4rem;
-  color:var(--muted);
-}
-
-/* ============================================================
-   SECTIONS — shared rhythm
-   ============================================================ */
-.section{padding:clamp(5rem,12vh,9rem) var(--gutter)}
-.section-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  border-bottom:1px solid var(--ink);
-  padding-bottom:.85rem;
-  margin-bottom:clamp(2rem,5vh,3.5rem);
-}
-.section-head h2{
-  font-family:var(--display);
-  font-size:clamp(1.5rem,3.4vw,2.6rem);
-  font-weight:400;
-  letter-spacing:.02em;
-  line-height:1;
-}
-.section-head .count{color:var(--muted)}
-
-/* ============================================================
-   INTRO — magazine opener: kicker, deck, columned body, fact rail
-   ============================================================ */
-.intro{padding-top:clamp(5rem,11vh,8rem);border-top:1px solid var(--ink)}
-.kicker{
-  display:flex;
-  align-items:center;
-  gap:.8rem;
-  color:var(--muted);
-  margin-bottom:1.6rem;
-}
-.kicker::after{
-  content:"";
-  flex:1;
-  height:1px;
-  background:var(--ghost);
-}
-.intro .deck{
-  font-size:clamp(1.6rem,4vw,3.3rem);
-  line-height:1.18;
-  font-weight:500;
-  letter-spacing:-.015em;
-  max-width:22ch;
-}
-.intro .deck .ultra{color:var(--ultra)}
-.intro .word{display:inline-block;overflow:hidden;vertical-align:bottom}
-.intro .word i{display:inline-block;font-style:inherit}
-
-.intro-cols{
-  display:grid;
-  grid-template-columns:minmax(0,2fr) minmax(0,1fr);
-  gap:clamp(2rem,5vw,4.5rem);
-  margin-top:clamp(2.5rem,6vh,4rem);
-  align-items:start;
-}
-.intro-body{
-  column-count:2;
-  column-gap:2.5rem;
-  font-size:.98rem;
-  color:var(--ink);
-}
-.intro-body p{margin-bottom:1em;break-inside:avoid-column}
-.intro-body p:last-child{margin-bottom:0}
-.intro-body .dropcap::first-letter{
-  font-family:var(--display);
-  font-size:3.6em;
-  line-height:.78;
-  float:left;
-  padding:.06em .12em 0 0;
-  color:var(--ultra);
-}
-.fact-rail{
-  border-top:2px solid var(--ink);
-}
-.fact-rail dl{display:block}
-.fact-rail .fact{
-  display:flex;
-  justify-content:space-between;
-  gap:1rem;
-  padding:.8rem 0;
-  border-bottom:1px solid var(--ghost);
-}
-.fact-rail dt{color:var(--muted)}
-.fact-rail dd{text-align:right}
-@media (max-width:900px){
-  .intro-cols{grid-template-columns:1fr}
-  .intro-body{column-count:1}
-}
-
-/* ============================================================
-   WORK INDEX
-   ============================================================ */
-/* ============================================================
-   WORK — editorial card grid (12-col, mixed spans, figure captions)
-   ============================================================ */
-.work-grid{
-  display:grid;
-  grid-template-columns:repeat(12,1fr);
-  gap:clamp(2.5rem,6vh,4rem) clamp(1.25rem,2.5vw,2.5rem);
-}
-.card{margin:0}
-.s7{grid-column:span 7}
-.s5{grid-column:span 5}
-.s4{grid-column:span 4}
-.s12{grid-column:span 12}
-
-.card a{display:block}
-.card-media{
-  position:relative;
-  overflow:hidden;
-  background:var(--ink);
-}
-.card-media.r-wide{aspect-ratio:16/10}
-.card-media.r-tall{aspect-ratio:4/4.4}
-.card-media.r-std{aspect-ratio:4/3}
-.card-media.r-banner{aspect-ratio:21/8}
-.card-media img{
-  position:absolute;inset:0;
-  width:100%;height:100%;
-  object-fit:cover;
-  filter:grayscale(1) contrast(1.06);
-  transform:scale(1.02);
-  transition:filter .6s ease, transform 1.1s var(--ease);
-}
-/* ultramarine plate over the mono image — lifts on hover */
-.card-media::after{
-  content:"";
-  position:absolute;inset:0;
-  background:var(--ultra);
-  mix-blend-mode:screen;
-  opacity:.32;
-  transition:opacity .5s ease;
-  pointer-events:none;
-}
-.card-media .fig-tag{
+.dock{
   position:absolute;
-  top:.75rem;left:.75rem;
-  z-index:2;
-  background:var(--paper);
-  color:var(--ink);
-  padding:.3rem .55rem;
-  line-height:1;
+  left:0;right:0;
+  /* clears the three-line lede in the bottom corner */
+  bottom:calc(1.25rem + 4.2 * clamp(.95rem, 1.4vw, 1.1rem) + 1.1rem + env(safe-area-inset-bottom));
+  z-index:93; /* above the liquid overlay, so the images keep their own colour */
 }
+.dock ul{
+  display:flex;
+  gap:2px;
+  list-style:none;
+  /* scrolls sideways only when nine tiles cannot fit */
+  overflow-x:auto;
+  padding:8px var(--gutter) 0;
+  scroll-snap-type:x proximity;
+  scroll-padding-inline:var(--gutter);
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  /* a swipe that reaches the end of the row must not turn into "go back" */
+  overscroll-behavior-x:contain;
+}
+.dock ul::-webkit-scrollbar{display:none}
+/* with JS the row is dragged by script (finger, mouse or pen) so it can
+   glide, stretch past its ends and spring back; sideways touches go to
+   the script, vertical ones still belong to the page */
+.dock ul.has-physics{scroll-snap-type:none;touch-action:pan-y}
+.dock ul.can-drag{cursor:grab}
+.dock ul.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.dock ul.is-dragging a{pointer-events:none}
+.dock li{
+  flex:0 0 var(--tile);
+  width:var(--tile);
+  scroll-snap-align:start;
+  translate:var(--pull, 0px) 0; /* rubber-band stretch past either end */
+  animation:rise .8s var(--ease) both;
+  animation-delay:calc(1s + var(--i) * 45ms);
+}
+/* centered when it fits, flush left when it has to scroll */
+.dock li:first-child{margin-left:auto}
+.dock li:last-child{margin-right:auto}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.dock a{display:block;text-align:center}
+.dock img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:4/5;
+  object-fit:cover;
+  background:var(--ghost);
+  -webkit-user-drag:none;
+  user-select:none;
+  -webkit-user-select:none;
+  /* a soft drop below each tile lifts the row off the ink */
+  box-shadow:0 1px 2px rgba(20,20,23,.10), 0 14px 26px -12px rgba(20,20,23,.42);
+  transition:transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.dock .t-name,
+.dock .t-kind{
+  /* centred and never wrapped: a long name may overhang its tile slightly */
+  display:flex;
+  justify-content:center;
+  white-space:nowrap;
+  font-size:clamp(.6875rem, calc(var(--tile) * .135), .8125rem);
+  line-height:1.4;
+}
+.dock .t-name{margin-top:.7rem;transition:color .3s ease}
+.dock .t-kind{color:var(--muted)}
 @media (hover:hover){
-  .card a:hover .card-media img{filter:grayscale(0) contrast(1);transform:scale(1.07)}
-  .card a:hover .card-media::after{opacity:0}
-  .card a:hover .card-title{color:var(--ultra)}
-  .card a:hover .card-arrow{transform:translateX(.35rem);color:var(--ultra)}
+  .dock a:hover img{
+    transform:translateY(-5px);
+    box-shadow:0 1px 2px rgba(20,20,23,.10), 0 22px 30px -14px rgba(20,20,23,.48);
+  }
+  .dock a:hover .t-name{color:var(--ultra)}
 }
-.card figcaption{
-  display:grid;
-  grid-template-columns:1fr auto;
-  align-items:baseline;
-  gap:.2rem 1rem;
-  border-top:1px solid var(--ink);
-  margin-top:.95rem;
-  padding-top:.75rem;
-}
-.card-title{
-  font-family:var(--display);
-  font-weight:400;
-  font-size:clamp(1.35rem,2.6vw,2.1rem);
-  line-height:1;
-  letter-spacing:.01em;
-  transition:color .3s ease;
-}
-.card-arrow{
-  font-family:var(--mono);
-  color:var(--muted);
-  transition:transform .45s var(--ease), color .3s ease;
-}
-.card-role{
-  grid-column:1 / -1;
-  color:var(--muted);
-  font-size:.92rem;
-}
-@media (max-width:820px){
-  .s7,.s5,.s4,.s12{grid-column:span 12}
-  .card-media.r-wide,.card-media.r-tall,
-  .card-media.r-std,.card-media.r-banner{aspect-ratio:4/3}
+/* phones and small tablets: fixed-size tiles in a sideways scroller */
+@media (max-width:899px){
+  .hero{--tile:clamp(5.25rem, 12svh, 7.25rem)}
 }
 
 /* ============================================================
-   CAPABILITIES
+   ABOUT — one narrow column in one type size.
+   With JS it opens over the blurred hero; without JS it is a
+   plain section under the hero.
    ============================================================ */
-.caps{background:var(--ink);color:var(--paper)}
-.caps .section-head{border-color:var(--paper)}
-.caps .section-head .count{color:#8c8c92}
-.caps-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:1px;
-  background:#2A2A30; /* hairline grid via gap color */
-  border:1px solid #2A2A30;
+.about{
+  padding:clamp(4rem,10vh,7rem) var(--gutter) 4rem;
+  border-top:1px solid var(--ink);
 }
-.cap{
-  background:var(--ink);
-  padding:1.8rem 1.5rem 1.6rem;
-  display:flex;
-  flex-direction:column;
-  gap:.9rem;
-  transition:background .35s ease;
+.about:focus{outline:none}
+.about-col{
+  position:relative;
+  max-width:29rem;
+  margin:0 auto;
+  font-size:.875rem;
+  line-height:1.6;
 }
-@media (hover:hover){
-  .cap:hover{background:#1B1B21}
-  .cap:hover h3::before{width:3.2rem}
-}
-.cap h3{
-  font-family:var(--display);
+.about-col p + p{margin-top:.9em}
+.about-col h2{
+  font-size:.75rem;
   font-weight:400;
-  font-size:1.25rem;
-  letter-spacing:.03em;
+  line-height:1.6;
+  color:var(--muted);
+  margin:1.6rem 0 .25rem;
 }
-.cap h3::before{
-  content:"";
-  display:block;
-  width:2rem;height:2px;
-  background:var(--ultra);
-  margin-bottom:.9rem;
-  transition:width .45s var(--ease);
+.about-col ul{list-style:none}
+.about-col a{
+  text-decoration:underline;
+  text-decoration-color:var(--ghost);
+  text-decoration-thickness:1px;
+  text-underline-offset:.22em;
+  transition:color .25s ease, text-decoration-color .25s ease;
 }
-.cap p{color:#A9A9AE;font-size:.95rem;flex:1}
-.cap .tags{
-  display:flex;
-  flex-wrap:wrap;
-  gap:.4rem;
-}
-.cap .tags span{
-  border:1px solid #3A3A42;
-  color:#8C8C92;
-  padding:.28rem .55rem;
-  line-height:1;
-}
-.caps-foot{
-  margin-top:clamp(2.5rem,6vh,4rem);
+.about-col a:hover{color:var(--ultra);text-decoration-color:var(--ultra)}
+.career li{
   display:flex;
   justify-content:space-between;
-  gap:1rem;
-  color:#8C8C92;
-  flex-wrap:wrap;
-}
-@media (max-width:980px){.caps-grid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:560px){.caps-grid{grid-template-columns:1fr}}
-
-/* ============================================================
-   FOOTER / CONTACT
-   ============================================================ */
-.contact{
-  padding:clamp(5rem,14vh,9rem) var(--gutter) 0;
-  background:var(--paper);
-}
-.contact .kicker{color:var(--muted);margin-bottom:1rem}
-.contact-mail{
-  display:block;
-  font-family:var(--display);
-  font-size:clamp(2.6rem,11vw,9.5rem);
-  line-height:.95;
-  letter-spacing:.01em;
-  color:var(--ink);
-  transition:color .3s ease;
-  word-break:break-word;
-}
-.contact-mail:hover{color:var(--ultra)}
-.contact-meta{
-  margin-top:clamp(2.5rem,7vh,4.5rem);
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  gap:1.5rem;
-  border-top:1px solid var(--ink);
-  padding:1.1rem 0 calc(1.4rem + env(safe-area-inset-bottom));
-  flex-wrap:wrap;
-}
-.socials{display:flex;gap:1.5rem}
-.socials a{position:relative}
-.socials a::after{
-  content:"";
-  position:absolute;left:0;bottom:-2px;
-  width:100%;height:1px;background:var(--ultra);
-  transform:scaleX(0);transform-origin:right;
-  transition:transform .4s var(--ease);
-}
-.socials a:hover::after{transform:scaleX(1);transform-origin:left}
-.colophon{color:var(--muted)}
-
-/* ============================================================
-   CLIENTS — typographic roster (logos as type)
-   ============================================================ */
-.clients{
-  border-top:1px solid var(--ink);
-  border-bottom:1px solid var(--ink);
-  padding:clamp(2.5rem,7vh,4rem) var(--gutter);
-}
-.clients .label{
-  display:flex;align-items:center;gap:.8rem;
-  color:var(--muted);
-  margin-bottom:1.4rem;
-}
-.clients .label::after{content:"";flex:1;height:1px;background:var(--ghost)}
-.clients .roster{
-  display:flex;
-  flex-wrap:wrap;
   align-items:baseline;
-  gap:.5rem 1.3rem;
-  font-family:var(--display);
-  font-weight:400;
-  font-size:clamp(1.5rem,5vw,3.2rem);
-  line-height:1.04;
-  letter-spacing:.01em;
+  gap:1.25rem;
 }
-.clients .roster .dot{color:var(--ultra);font-size:.42em;transform:translateY(-.35em)}
-
-/* ============================================================
-   EXPERIENCE — editorial career timeline
-   ============================================================ */
-.exp-list{border-top:2px solid var(--ink)}
-.exp-item{
+.career li span:last-child{color:var(--muted);white-space:nowrap}
+.about-pair{
   display:grid;
-  grid-template-columns:minmax(0,.9fr) minmax(0,2.1fr);
-  gap:clamp(1rem,3vw,3rem);
-  padding:clamp(1.6rem,4.5vh,2.6rem) 0;
-  border-bottom:1px solid var(--ghost);
-  align-items:start;
+  grid-template-columns:1fr 1fr;
+  gap:0 1.5rem;
 }
-.exp-item.current .exp-dates::before{
-  content:"";
-  display:inline-block;
-  width:7px;height:7px;border-radius:50%;
-  background:var(--ultra);
-  margin-right:.5rem;
-  vertical-align:middle;
-}
-.exp-when{display:flex;flex-direction:column;gap:.4rem}
-.exp-dates{font-family:var(--mono);font-size:.78rem;letter-spacing:.04em}
-.exp-loc{color:var(--muted)}
-.exp-role{
-  font-family:var(--display);
-  font-weight:400;
-  font-size:clamp(1.4rem,3.2vw,2.3rem);
-  line-height:1;
-  letter-spacing:.01em;
-}
-.exp-co{
-  font-family:var(--mono);
-  font-size:.78rem;
-  letter-spacing:.04em;
-  text-transform:uppercase;
-  color:var(--ultra);
-  display:inline-block;
-  margin-top:.55rem;
-}
-.exp-desc{
+.about-pair .quiet{color:var(--muted)}
+.about-foot{margin-top:2rem;color:var(--muted);font-size:.75rem}
+.about-close{
+  position:absolute;
+  top:-2.25rem;right:0;
+  font:inherit;
+  font-size:.75rem;
   color:var(--muted);
-  margin-top:.85rem;
-  max-width:56ch;
-  font-size:.97rem;
+  background:none;
+  border:0;
+  padding:.4rem 0;
+  cursor:pointer;
 }
-@media (max-width:720px){
-  .exp-item{grid-template-columns:1fr;gap:.6rem}
-  .exp-when{flex-direction:row;align-items:baseline;gap:.9rem}
+.about-close:hover{color:var(--ultra)}
+
+.js .about{
+  position:fixed;inset:0;
+  z-index:94; /* over the hero, its row and the liquid overlay; under the header */
+  border-top:0;
+  overflow:hidden;
+  padding:3.4rem 0 0; /* the column scrolls below the header, never under it */
+  background:rgba(237,237,234,.88);
+  -webkit-backdrop-filter:blur(26px);
+  backdrop-filter:blur(26px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .35s ease, visibility 0s linear .35s;
+}
+.js .about-scroll{
+  height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:clamp(2.75rem, calc(12vh - 3.4rem), 4.1rem) var(--gutter) 3rem;
+  -webkit-mask-image:linear-gradient(to bottom, transparent, #000 1rem);
+  mask-image:linear-gradient(to bottom, transparent, #000 1rem);
+}
+.js .about.is-open{
+  opacity:1;
+  visibility:visible;
+  transition:opacity .35s ease, visibility 0s;
 }
 
-/* ============================================================
-   REVEALS — pre-states only when JS+GSAP present
-   ============================================================ */
-.js-anim [data-reveal]{opacity:0;transform:translateY(28px)}
-.js-anim .card{opacity:0;transform:translateY(24px)}
 @media (prefers-reduced-motion:reduce){
-  .js-anim [data-reveal],
-  .js-anim .card{opacity:1;transform:none}
+  .hero-meta,.hero-hint,.dock li{animation:none}
+  .dock img,.js .about,.js .about.is-open{transition:none}
 }
 </style>
 </head>
@@ -626,16 +401,14 @@ a:focus-visible,button:focus-visible{
 <header class="site-head">
   <a class="brand" href="#top" aria-label="Drew Vergara — home">DV<sup>®</sup></a>
   <nav class="site-nav mono" aria-label="Primary">
-    <a href="#work">Work</a>
-    <a href="#experience">Career</a>
-    <a href="#contact">Contact</a>
+    <a href="#about" data-panel>About</a>
   </nav>
   <p class="head-status mono"><i class="dot" aria-hidden="true"></i><span>Always Curious. Open to Collab</span></p>
 </header>
 
 <main id="top">
 
-  <!-- HERO -->
+  <!-- HERO — the whole site is this screen -->
   <section class="hero" id="hero" aria-label="Drew Vergara">
     <canvas id="ink" aria-hidden="true"></canvas>
 
@@ -643,348 +416,374 @@ a:focus-visible,button:focus-visible{
       <span>DREW</span><span>VERGARA</span>
     </h1>
 
-    <p class="hero-hint mono" data-reveal>The ink is live — go ahead, touch it</p>
+    <p class="hero-hint mono">The ink is live — go ahead, touch it</p>
+
+    <!-- WORK ROW — films first, then products and motion -->
+    <nav class="dock" id="work" aria-label="Selected work">
+      <ul>
+        <li style="--i:0"><a href="https://www.youtube.com/watch?v=DD882Ol-4ho" target="_blank" rel="noopener">
+          <img src="images/tiles/wander.jpg" width="512" height="640" alt="" />
+          <span class="t-name">W A N D E R</span><span class="t-kind">AI short film</span>
+        </a></li>
+        <li style="--i:1"><a href="https://www.youtube.com/watch?v=_Bh9xMpLlfc" target="_blank" rel="noopener">
+          <img src="images/tiles/jenny.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Jenny</span><span class="t-kind">AI short film</span>
+        </a></li>
+        <li style="--i:2"><a href="https://www.youtube.com/watch?v=mxXu8hUMbSM" target="_blank" rel="noopener">
+          <img src="images/tiles/philippines.jpg" width="512" height="640" alt="" />
+          <span class="t-name">The Philippines</span><span class="t-kind">AI film</span>
+        </a></li>
+        <li style="--i:3"><a href="http://www.selfieshirt.co" target="_blank" rel="noopener">
+          <img src="images/tiles/selfieshirt.jpg" width="512" height="640" alt="" />
+          <span class="t-name">SelfieShirt</span><span class="t-kind">Mobile app</span>
+        </a></li>
+        <li style="--i:4"><a href="http://www.bruceleetea.com" target="_blank" rel="noopener">
+          <img src="images/tiles/brucetea.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Bruce Lee Tea</span><span class="t-kind">E-commerce</span>
+        </a></li>
+        <li style="--i:5"><a href="http://www.vizio.com" target="_blank" rel="noopener">
+          <img src="images/tiles/vizio.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Vizio</span><span class="t-kind">Brand</span>
+        </a></li>
+        <li style="--i:6"><a href="http://www.kilterboard.com" target="_blank" rel="noopener">
+          <img src="images/tiles/kilterboard.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Kilter Board</span><span class="t-kind">Product</span>
+        </a></li>
+        <li style="--i:7"><a href="http://vimeo.com/65981741" target="_blank" rel="noopener">
+          <img src="images/tiles/nfl.jpg" width="512" height="640" alt="" />
+          <span class="t-name">NFL</span><span class="t-kind">Motion</span>
+        </a></li>
+        <li style="--i:8"><a href="http://vimeo.com/52040820" target="_blank" rel="noopener">
+          <img src="images/tiles/dunktank.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Dunk Tank</span><span class="t-kind">Motion</span>
+        </a></li>
+      </ul>
+    </nav>
 
     <div class="hero-meta">
-      <p class="lede" data-reveal>Founder / OFFEKT Co., Ltd.<br/>Co-Founder / CerealMilkSpoon, Inc.</p>
+      <p class="lede">Founder / OFFEKT Co., Ltd.<br/>Co-Founder / CerealMilkSpoon, Inc.</p>
       <div class="hero-coords mono">
-        <span class="coord-line">33.57°N — 117.73°W</span>
-        <span class="coord-line">Aliso Viejo, California</span>
-        <a class="scroll-cue" href="#about">Scroll</a>
+        <span>33.57°N — 117.73°W</span>
+        <span>Aliso Viejo, California</span>
       </div>
     </div>
   </section>
 
-  <!-- INTRO — magazine opener -->
-  <section class="section intro" id="about">
-    <p class="kicker mono" data-reveal>Profile — Andrew Vergara</p>
-    <p class="deck" data-split>
-      Curiosity led me into games, AI, and all that is between <span class="ultra">physical and digital</span> worlds.
-    </p>
+  <!-- ABOUT — opens over the hero -->
+  <section class="about" id="about" aria-label="About Drew Vergara" tabindex="-1">
+    <div class="about-scroll">
+    <div class="about-col">
+      <button type="button" class="about-close" hidden>Close</button>
 
-    <div class="intro-cols">
-      <div class="intro-body" data-reveal>
-        <p class="dropcap">I just followed my curiosity, and one way or another became the founder or co-founder of companies that let me make video games and play around with artificial intelligence. For over a decade I've been making experiences and products for the digital world.</p>
-        <p>The work, if I can call it that, spans a lot. From emerging mediums like augmented and virtual reality to public digital installations, mobile apps and games, television, the web, and now generative AI. That curiosity has led to work with clients and partners like Sony, Google, Delta, Warner Bros., NBCUniversal, BMW, and Toyota.</p>
-        <p>Today it lives under OFFEKT, a games company built to "Make Fun," and CerealMilkSpoon, an early-stage design lab. Plus! I can and will eat a lot of cookies.</p>
+      <p>I just followed my curiosity, and one way or another became the founder or co-founder of companies that let me make video games and play around with artificial intelligence. For over a decade I've been making experiences and products for the digital world, from augmented and virtual reality to public digital installations, mobile apps and games, television, the web, and now generative AI.</p>
+      <p>Today it lives under OFFEKT, a games company built to "Make Fun," and CerealMilkSpoon, an early-stage design lab. Plus! I can and will eat a lot of cookies.</p>
+
+      <h2>Worked with</h2>
+      <p>Sony, Google, Activision Blizzard, Delta, Warner Bros., NBCUniversal, NFL Network, Subaru, BMW, Mitsubishi, Toyota</p>
+
+      <h2 id="career">Career</h2>
+      <ul class="career">
+        <li><span><a href="https://offekt.com" target="_blank" rel="noopener">OFFEKT Co., Ltd.</a>, Founder / CEO</span><span>2023 to now</span></li>
+        <li><span><a href="https://cerealmilkspoon.com" target="_blank" rel="noopener">CerealMilkSpoon, Inc.</a>, Co-Founder</span><span>2024 to now</span></li>
+        <li><span>Super Toy Box, Co-Founder / Director</span><span>2014 to 2023</span></li>
+        <li><span>Envoy, Senior Product Designer</span><span>2014</span></li>
+        <li><span>Sony Interactive (Gaikai), Senior UI Product Developer</span><span>2013 to 2014</span></li>
+      </ul>
+
+      <div class="about-pair">
+        <div>
+          <h2>Practice</h2>
+          <ul>
+            <li>Games and interactive</li>
+            <li>Artificial intelligence</li>
+            <li>Product and UX</li>
+            <li>Spatial computing</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Based</h2>
+          <ul>
+            <li>Aliso Viejo, California</li>
+            <li>Fukuoka, Japan</li>
+            <li class="quiet">English, Filipino, Japanese</li>
+          </ul>
+        </div>
       </div>
 
-      <aside class="fact-rail mono" data-reveal aria-label="Practice facts">
-        <dl>
-          <div class="fact"><dt>Now</dt><dd>Founder / CEO, OFFEKT</dd></div>
-          <div class="fact"><dt>Also</dt><dd>Co-Founder, CerealMilkSpoon</dd></div>
-          <div class="fact"><dt>Based</dt><dd>Aliso Viejo, California</dd></div>
-          <div class="fact"><dt>Studio</dt><dd>OFFEKT — Fukuoka, Japan</dd></div>
-          <div class="fact"><dt>Studied</dt><dd>UC Irvine · UCLA</dd></div>
-          <div class="fact"><dt>Languages</dt><dd>English · Filipino · Japanese</dd></div>
-          <div class="fact"><dt>Status</dt><dd>Interested in Collabs</dd></div>
-        </dl>
-      </aside>
+      <h2 id="contact">Contact</h2>
+      <p>Say hi: <a href="mailto:drewvergara@gmail.com">drewvergara@gmail.com</a><br/>
+      Elsewhere: <a href="https://offekt.com" target="_blank" rel="noopener">OFFEKT.com</a>, <a href="https://www.linkedin.com/in/andrew-vergara-11674a14/" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://x.com/drewvergara" target="_blank" rel="noopener">X</a>, <a href="https://dribbble.com/drewvergara" target="_blank" rel="noopener">Dribbble</a></p>
+
+      <p class="about-foot">© 2026 Drew Vergara</p>
+    </div>
     </div>
   </section>
-
-  <!-- CLIENTS — typographic roster -->
-  <section class="clients" aria-label="Selected clients and partners">
-    <span class="label mono" data-reveal>Companies, clients &amp; partners of the past:</span>
-    <div class="roster" data-reveal>
-      <span>Sony</span><span class="dot">●</span>
-      <span>Google</span><span class="dot">●</span>
-      <span>Activision Blizzard</span><span class="dot">●</span>      
-      <span>Delta</span><span class="dot">●</span>
-      <span>Warner Bros.</span><span class="dot">●</span>
-      <span>NBCUniversal</span><span class="dot">●</span>
-      <span>NFL Network</span><span class="dot">●</span>      
-      <span>Subaru</span><span class="dot">●</span>
-      <span>BMW</span><span class="dot">●</span>
-      <span>Mitsubishi</span><span class="dot">●</span>
-      <span>Toyota</span>
-    </div>
-  </section>
-
-  <!-- AI FILM — OFFEKT Gen AI Media shorts & experiments -->
-  <section class="section" id="ai-film">
-    <div class="section-head">
-      <h2>AI FILM</h2>
-      <span class="count mono">Gen AI shorts &amp; experiments</span>
-    </div>
-
-    <div class="work-grid">
-
-      <figure class="card s7">
-        <a href="https://www.youtube.com/watch?v=DD882Ol-4ho" target="_blank" rel="noopener">
-          <div class="card-media r-wide">
-            <span class="fig-tag mono">AI Film &middot; Pika</span>
-            <img src="https://offekt.com/images/20241202_OFFEKT_LOCKUP_WANDER_A.jpg" alt="W A N D E R — AI short film by OFFEKT" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">W A N D E R</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">AI Short Film &middot; Pika &mdash; <span class="mono">72 Hour Film Fast Festival 2024</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-      <figure class="card s5">
-        <a href="https://www.youtube.com/watch?v=_Bh9xMpLlfc" target="_blank" rel="noopener">
-          <div class="card-media r-std">
-            <span class="fig-tag mono">AI Film &middot; Runway</span>
-            <img src="https://offekt.com/images/20241202_OFFEKT_LOCKUP_JENNY_A.jpg" alt="JENNY — AI short film by OFFEKT" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">JENNY</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">AI Short Film &middot; Runway &mdash; <span class="mono">AI Film Festival 2024</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-      <figure class="card s12">
-        <a href="https://www.youtube.com/watch?v=mxXu8hUMbSM" target="_blank" rel="noopener">
-          <div class="card-media r-banner">
-            <span class="fig-tag mono">AI Film &middot; Generative</span>
-            <img src="https://offekt.com/images/20241202_OFFEKT_LOCKUP_PHPart2_A.jpg" alt="The Philippines — A.I. generative film by OFFEKT" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">THE PHILIPPINES &mdash; A.I.</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">Generative AI Film &middot; Experiment &mdash; <span class="mono">OFFEKT Gen AI Media</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-    </div>
-  </section>
-
-  <!-- WORK — editorial card grid -->
-  <section class="section" id="work">
-    <div class="section-head">
-      <h2>OLD PAST WORK</h2>
-      <span class="count mono">Products, games &amp; interactive</span>
-    </div>
-
-    <div class="work-grid">
-
-      <figure class="card s7">
-        <a href="http://www.selfieshirt.co" target="_blank" rel="noopener">
-          <div class="card-media r-wide">
-            <span class="fig-tag mono">Mobile product</span>
-            <img src="https://drewvergara.com/images/selfieshirt.png" alt="SelfieShirt — custom apparel mobile app" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">SELFIESHIRT</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">UX/UI Design &middot; Mobile Development &mdash; <span class="mono">Super Toy Box</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-      <figure class="card s5">
-        <a href="http://www.bruceleetea.com" target="_blank" rel="noopener">
-          <div class="card-media r-tall">
-            <span class="fig-tag mono">E-commerce</span>
-            <img src="https://drewvergara.com/images/brucetea.png" alt="Bruce Lee Tea — brand and e-commerce site" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">BRUCE LEE TEA</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">Design &middot; Development &mdash; <span class="mono">Super Toy Box</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-      <figure class="card s4">
-        <a href="http://www.vizio.com" target="_blank" rel="noopener">
-          <div class="card-media r-std">
-            <span class="fig-tag mono">Brand</span>
-            <img src="https://drewvergara.com/images/vizio.png" alt="VIZIO — web development and video" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">VIZIO</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">Development &middot; Video Edit &mdash; <span class="mono">Envoy</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-      <figure class="card s4">
-        <a href="http://www.kilterboard.com" target="_blank" rel="noopener">
-          <div class="card-media r-std">
-            <span class="fig-tag mono">Product</span>
-            <img src="https://drewvergara.com/images/kilterboard.png" alt="Kilter Board — climbing training board interface" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">KILTER BOARD</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">UX/UI Design &middot; Development &mdash; <span class="mono">Super Toy Box</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-      <figure class="card s4">
-        <a href="http://vimeo.com/65981741" target="_blank" rel="noopener">
-          <div class="card-media r-std">
-            <span class="fig-tag mono">Motion</span>
-            <img src="https://drewvergara.com/images/nfl.png" alt="NFL — broadcast motion design" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">NFL</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">Motion Design &mdash; <span class="mono">JUXT Interactive</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-      <figure class="card s12">
-        <a href="http://vimeo.com/52040820" target="_blank" rel="noopener">
-          <div class="card-media r-banner">
-            <span class="fig-tag mono">Motion &middot; Creative dev</span>
-            <img src="https://drewvergara.com/images/dunktank.png" alt="Dunk Tank — interactive motion piece" loading="lazy" />
-          </div>
-          <figcaption>
-            <span class="card-title">DUNK TANK</span>
-            <span class="card-arrow">&rarr;</span>
-            <span class="card-role">Motion Design &middot; Creative Development &mdash; <span class="mono">JUXT Interactive</span></span>
-          </figcaption>
-        </a>
-      </figure>
-
-    </div>
-  </section>
-
-  <!-- PULL QUOTE -->
-  <figure class="pull">
-    <blockquote data-reveal>&ldquo;MAKE <span class="ultra">FUN</span>.&rdquo;</blockquote>
-    <figcaption class="mono" data-reveal>The founding mission &mdash; OFFEKT Co., Ltd.</figcaption>
-  </figure>
-
-  <!-- EXPERIENCE — career timeline -->
-  <section class="section" id="experience">
-    <div class="section-head">
-      <h2>CAREER</h2>
-      <span class="count mono">2013 — present</span>
-    </div>
-
-    <div class="exp-list">
-
-      <article class="exp-item current" data-reveal>
-        <div class="exp-when">
-          <span class="exp-dates">2023 — Now</span>
-          <span class="exp-loc mono">Fukuoka, Japan</span>
-        </div>
-        <div class="exp-what">
-          <h3 class="exp-role">Founder / CEO</h3>
-          <span class="exp-co">OFFEKT Co., Ltd.</span>
-          <p class="exp-desc">A games company that champions making fun in interactive media. OFFEKT fuses creative vision with emerging technology to craft experiences beyond traditional methods.</p>
-        </div>
-      </article>
-
-      <article class="exp-item current" data-reveal>
-        <div class="exp-when">
-          <span class="exp-dates">2024 — Now</span>
-          <span class="exp-loc mono">California, US</span>
-        </div>
-        <div class="exp-what">
-          <h3 class="exp-role">Co-Founder</h3>
-          <span class="exp-co">CerealMilkSpoon, Inc.</span>
-          <p class="exp-desc">A design lab for the early-stage development of bold, emotionally resonant ideas. At CerealMilkSpoon, we explore potential, validate concepts, and guide the whole product design and development process.</p>
-        </div>
-      </article>
-
-      <article class="exp-item" data-reveal>
-        <div class="exp-when">
-          <span class="exp-dates">2014 — 2023</span>
-          <span class="exp-loc mono">Lake Forest, CA</span>
-        </div>
-        <div class="exp-what">
-          <h3 class="exp-role">Co-Founder / Director</h3>
-          <span class="exp-co">Super Toy Box</span>
-          <p class="exp-desc">A creative media and technology company building immersive experiences with emerging tech. We are storytellers living in the seam of the physical and digital worlds, across every platform.</p>
-        </div>
-      </article>
-
-      <article class="exp-item" data-reveal>
-        <div class="exp-when">
-          <span class="exp-dates">2014</span>
-          <span class="exp-loc mono">Irvine, CA</span>
-        </div>
-        <div class="exp-what">
-          <h3 class="exp-role">Senior Product Designer</h3>
-          <span class="exp-co">Envoy</span>
-          <p class="exp-desc">Shaping the experience of multiple products at a multidisciplinary Orange County studio. Responsible for sketching, designing, animating, and prototyping elegant interfaces and interactions.</p>
-        </div>
-      </article>
-
-      <article class="exp-item" data-reveal>
-        <div class="exp-when">
-          <span class="exp-dates">2013 — 2014</span>
-          <span class="exp-loc mono">Aliso Viejo, CA</span>
-        </div>
-        <div class="exp-what">
-          <h3 class="exp-role">Senior UI Product Developer</h3>
-          <span class="exp-co">Sony Interactive (Gaikai)</span>
-          <p class="exp-desc">Was on the User Experience Design Group behind PlayStation Now, designing, developing, and prototyping interfaces for the cloud-gaming service across PS3, PS4, and handheld devices.</p>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <!-- CAPABILITIES -->
-  <section class="section caps">
-    <div class="section-head">
-      <h2>WHAT I MAKE</h2>
-      <span class="count mono">Practice</span>
-    </div>
-    <div class="caps-grid">
-      <div class="cap" data-reveal>
-        <h3>GAMES &amp; INTERACTIVE</h3>
-        <p>Designing and building games and interactive media. OFFEKT exists for one reason. To make fun.</p>
-        <div class="tags mono"><span>Love2D</span><span>iOS / iPadOS</span><span>Game design</span></div>
-      </div>
-      <div class="cap" data-reveal>
-        <h3>ARTIFICIAL INTELLIGENCE</h3>
-        <p>Generative AI and local LLMs woven into real tools — agents that write, run, and ship entirely on device.</p>
-        <div class="tags mono"><span>MLX</span><span>Local LLMs</span><span>Agents</span></div>
-      </div>
-      <div class="cap" data-reveal>
-        <h3>PRODUCT &amp; UX</h3>
-        <p>Interface design and product thinking from first sketch to ship all across console, mobile, and the web.</p>
-        <div class="tags mono"><span>UX</span><span>Prototyping</span><span>Systems</span></div>
-      </div>
-      <div class="cap" data-reveal>
-        <h3>SPATIAL COMPUTING</h3>
-        <p>AR, VR, and public digital installations. Experiences that live in the seam between physical and digital.</p>
-        <div class="tags mono"><span>AR / VR</span><span>Installations</span><span>Web</span></div>
-      </div>
-    </div>
-    <div class="caps-foot mono">
-      <span>OFFEKT — A games company built to Make Fun</span>
-      <span>Past: Sony · Envoy · Super Toy Box · JUXT</span>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <footer class="contact" id="contact">
-    <p class="kicker mono" data-reveal>Have something worth building?</p>
-    <a class="contact-mail" href="mailto:drewvergara@gmail.com" data-reveal>SAY&nbsp;HI&nbsp;→</a>
-
-    <div class="contact-meta mono">
-      <nav class="socials" aria-label="Social links">
-        <a href="https://offekt.com" target="_blank" rel="noopener">OFFEKT.com</a>
-        <a href="https://www.linkedin.com/in/andrew-vergara-11674a14/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://x.com/drewvergara" target="_blank" rel="noopener">X</a>
-        <a href="https://dribbble.com/drewvergara" target="_blank" rel="noopener">Dribbble</a>
-        <a href="mailto:drewvergara@gmail.com">Email</a>
-      </nav>
-      <span class="colophon">© 2026 Drew Vergara · <a href="https://offekt.com" target="_blank" rel="noopener">OFFEKT Co., Ltd.</a> · <a href="https://cerealmilkspoon.com" target="_blank" rel="noopener">CerealMilkSpoon, Inc.</a></span>
-    </div>
-  </footer>
 
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+/* ============================================================
+   ABOUT POP-OVER — the About link opens one panel over the hero.
+   A direct link to #career or #contact opens it at that block.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var panel = document.getElementById('about');
+  var heroEl = document.getElementById('hero');
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+  if (!panel || !heroEl || !links.length) return;
+  var closeBtn = panel.querySelector('.about-close');
+  var scroller = panel.querySelector('.about-scroll');
+
+  document.documentElement.classList.add('js');
+  closeBtn.hidden = false;
+
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  var opener = null;
+
+  function isOpen() { return panel.classList.contains('is-open'); }
+
+  function mark(current) {
+    links.forEach(function (l) {
+      l.classList.toggle('is-current', l === current);
+      l.setAttribute('aria-expanded', current ? 'true' : 'false');
+    });
+  }
+
+  function open(link, targetId) {
+    var target = document.getElementById(targetId || link.getAttribute('href').slice(1));
+    var wasOpen = isOpen();
+    panel.classList.add('is-open');
+    heroEl.inert = true;
+    mark(link);
+
+    // bring the requested block to where the column starts
+    var top = 0;
+    if (target && target !== panel) {
+      top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+          + scroller.scrollTop - parseFloat(getComputedStyle(scroller).paddingTop);
+    }
+    scroller.scrollTo({ top: Math.max(0, top), behavior: wasOpen && !reduced ? 'smooth' : 'auto' });
+
+    if (!wasOpen) {
+      opener = link;
+      panel.focus({ preventScroll: true });
+    }
+  }
+
+  function close() {
+    if (!isOpen()) return;
+    panel.classList.remove('is-open');
+    heroEl.inert = false;
+    mark(null);
+    if (opener) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+
+  links.forEach(function (link) {
+    link.setAttribute('aria-controls', 'about');
+    link.setAttribute('aria-expanded', 'false');
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (isOpen() && link.classList.contains('is-current')) close();
+      else open(link);
+    });
+  });
+
+  closeBtn.addEventListener('click', close);
+  // a click on the blurred backdrop (not the column) closes
+  panel.addEventListener('click', function (e) { if (e.target === panel || e.target === scroller) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  var brand = document.querySelector('.brand');
+  if (brand) brand.addEventListener('click', function (e) { if (isOpen()) { e.preventDefault(); close(); } });
+
+  // direct links such as drewvergara.com/#contact open the panel there
+  var hashId = window.location.hash.slice(1);
+  if (hashId && (hashId === 'about' || panel.querySelector('#' + (window.CSS && CSS.escape ? CSS.escape(hashId) : hashId)))) {
+    open(links[0], hashId);
+  }
+})();
+</script>
+
+<script>
+/* ============================================================
+   WORK ROW — drag to scroll, with native-feeling physics.
+   The row is still a real scroll container (keyboard focus, wheel
+   and trackpad keep working). On top of that, a finger, mouse or
+   pen drag gets:
+     · momentum   — a flick keeps gliding and slows down gradually
+     · rubber-band — dragging past either end resists and stretches
+     · spring     — letting go past an end, or gliding into one,
+                    bounces back and settles
+   A drag never opens the tile it started on. With "reduce motion"
+   on, the row follows the pointer and stops where it is released.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var row = document.querySelector('.dock ul');
+  if (!row || !window.PointerEvent) return;
+
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  // feel — tuned towards an iOS scroll view
+  var FRICTION  = 0.9972;  // velocity kept per millisecond while gliding
+  var BAND      = 0.55;    // rubber-band resistance past an end
+  var STIFFNESS = 170;     // spring pulling the row back to its end
+  var DAMPING   = 15.5;    // under-damped: one visible bounce, then it settles
+  var MAX_HIT   = 3200;    // px/s cap when a glide runs into an end
+
+  var max = 0;             // furthest scroll position
+  var pull = 0;            // visual stretch past an end (px, + = right)
+  var raf = 0;
+  var pressed = false, dragged = false, pointer = null;
+  var startX = 0, startPos = 0, samples = [];
+
+  function measure() {
+    if (pull === 0) max = Math.max(0, row.scrollWidth - row.clientWidth);
+    row.classList.toggle('can-drag', max > 1);
+  }
+  function setPull(v) {
+    pull = v;
+    row.style.setProperty('--pull', v.toFixed(2) + 'px');
+  }
+  function band(x) {          // distance dragged past an end -> distance shown
+    var d = row.clientWidth;
+    return (1 - 1 / (x * BAND / d + 1)) * d;
+  }
+  function unband(y) {        // inverse of band()
+    var d = row.clientWidth;
+    return y >= d ? d * 50 : (y * d) / (BAND * (d - y));
+  }
+  // one "virtual" position: inside 0..max it is the scroll offset,
+  // outside it is how far past the end the pointer has dragged
+  function place(pos) {
+    if (pos < 0)        { row.scrollLeft = 0;   setPull(band(-pos)); }
+    else if (pos > max) { row.scrollLeft = max; setPull(-band(pos - max)); }
+    else                { row.scrollLeft = pos; if (pull !== 0) setPull(0); }
+  }
+  function position() {
+    if (pull > 0) return -unband(pull);
+    if (pull < 0) return max + unband(-pull);
+    return row.scrollLeft;
+  }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+
+  function spring(velocity) {            // px/s, in the direction of `pull`
+    stop();
+    var v = Math.max(-MAX_HIT, Math.min(MAX_HIT, velocity));
+    var last = performance.now();
+    (function step(now) {
+      var dt = Math.min(32, now - last) / 1000;
+      last = now;
+      v += (-STIFFNESS * pull - DAMPING * v) * dt;
+      var next = pull + v * dt;
+      if (Math.abs(next) < 0.3 && Math.abs(v) < 6) { setPull(0); raf = 0; measure(); return; }
+      setPull(next);
+      raf = requestAnimationFrame(step);
+    })(last);
+  }
+
+  function glide(velocity) {             // px/ms, in scroll direction
+    stop();
+    var v = velocity, pos = row.scrollLeft, last = performance.now();
+    (function step(now) {
+      var dt = Math.min(32, now - last);
+      last = now;
+      pos += v * dt;
+      v *= Math.pow(FRICTION, dt);
+      if (pos <= 0 || pos >= max) {      // ran into an end: hand over to the spring
+        row.scrollLeft = pos <= 0 ? 0 : max;
+        spring(-v * 1000);
+        return;
+      }
+      row.scrollLeft = pos;
+      if (Math.abs(v) < 0.02) { raf = 0; return; }
+      raf = requestAnimationFrame(step);
+    })(last);
+  }
+
+  function releaseVelocity() {           // pointer speed over the last ~100ms, px/ms
+    var now = performance.now();
+    var recent = samples.filter(function (p) { return now - p.t < 100; });
+    if (recent.length < 2) return 0;
+    var a = recent[0], b = recent[recent.length - 1];
+    return b.t === a.t ? 0 : (b.x - a.x) / (b.t - a.t);
+  }
+
+  row.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    measure();
+    if (max <= 1) return;
+    stop();                              // catch the row mid-glide or mid-bounce
+    pressed = true;
+    dragged = false;
+    pointer = e.pointerId;
+    startX = e.clientX;
+    startPos = position();
+    samples = [{ x: e.clientX, t: performance.now() }];
+  });
+
+  row.addEventListener('pointermove', function (e) {
+    if (!pressed || e.pointerId !== pointer) return;
+    var dx = e.clientX - startX;
+    if (!dragged && Math.abs(dx) > 5) {
+      dragged = true;
+      row.classList.add('is-dragging');
+      try { row.setPointerCapture(pointer); } catch (err) {}
+    }
+    if (!dragged) return;
+    samples.push({ x: e.clientX, t: performance.now() });
+    if (samples.length > 12) samples.shift();
+    var pos = startPos - dx;
+    place(reduced ? Math.max(0, Math.min(max, pos)) : pos);
+  });
+
+  function release(e) {
+    if (!pressed || e.pointerId !== pointer) return;
+    pressed = false;
+    if (!dragged) {                      // a press that caught a bounce and let go
+      if (pull !== 0) spring(0);
+      return;
+    }
+    row.classList.remove('is-dragging');
+    try { row.releasePointerCapture(pointer); } catch (err) {}
+    // the click that follows a drag is swallowed below; clear the flag
+    // afterwards in case no click arrives
+    setTimeout(function () { dragged = false; }, 60);
+
+    if (reduced) return;
+    var v = -releaseVelocity();          // the row moves against the pointer
+    if (pull !== 0) spring(0);
+    else if (Math.abs(v) > 0.05) glide(v);
+  }
+  row.addEventListener('pointerup', release);
+  row.addEventListener('pointercancel', release);
+
+  row.addEventListener('click', function (e) {
+    if (!dragged) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragged = false;
+  }, true);
+
+  // stop the browser's own image/link drag from hijacking the gesture
+  row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  // a wheel or trackpad scroll takes over from a glide in progress
+  row.addEventListener('wheel', function () { if (raf && pull === 0) stop(); }, { passive: true });
+
+  row.classList.add('has-physics');
+  measure();
+  window.addEventListener('resize', function () { stop(); setPull(0); measure(); });
+})();
+</script>
 
 <script>
 (function () {
@@ -1053,11 +852,26 @@ a:focus-visible,button:focus-visible{
       size = Math.min(size, Math.floor(h * 0.40));
       tctx.font = size + 'px Anton, Impact, sans-serif';
 
+      // The work row floats over the bottom edge of the name. Where it would
+      // cover more than a sliver of the letters, the name shrinks and lifts
+      // just enough to stay readable; otherwise it stays centred.
+      var dock = document.querySelector('.dock');
+      var dockTop = dock ? dock.getBoundingClientRect().top - hero.getBoundingClientRect().top : h;
+      var headRoom = 96;  // keep clear of the fixed header and the hint line
+      var cover = 0.06;  // share of the lower line the row may float over; more and the E reads as an F
+      if (dock) size = Math.min(size, Math.floor((dockTop - headRoom) / (1.81 - 0.94 * cover)));
+      tctx.font = size + 'px Anton, Impact, sans-serif';
+
       var lineH = size * 0.94;
       var blockH = lineH * 2;
       var topY = (h - blockH) / 2 + lineH * 0.86;
+      var lowest = dockTop + lineH * cover - lineH;  // first baseline that keeps the overlap in bounds
+      if (dock && topY > lowest) topY = lowest;
       tctx.fillText(lines[0], w / 2, topY);
       tctx.fillText(lines[1], w / 2, topY + lineH);
+      // three.js allocates texture storage once, so a resized canvas needs a
+      // fresh texture or the old one is stretched across the new size
+      texture.dispose();
       texture.needsUpdate = true;
     }
 
@@ -1220,78 +1034,6 @@ a:focus-visible,button:focus-visible{
   }
 
   try { initInk(); } catch (e) { hero.classList.add('no-gl'); }
-
-  /* ==========================================================
-     2 · GSAP — reveals, split deck, card clip reveals
-     ========================================================== */
-  if (window.gsap && !prefersReduced) {
-    document.documentElement.classList.add('js-anim');
-    gsap.registerPlugin(ScrollTrigger);
-
-    // generic reveals
-    gsap.utils.toArray('[data-reveal]').forEach(function (el) {
-      gsap.fromTo(el,
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 88%' }
-        });
-    });
-
-    // work cards — rise, plus an editorial clip reveal on the figure image
-    gsap.utils.toArray('.card').forEach(function (card, i) {
-      gsap.fromTo(card,
-        { opacity: 0, y: 24 },
-        {
-          opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
-          delay: (i % 3) * 0.06,
-          scrollTrigger: { trigger: card, start: 'top 88%' }
-        });
-      var media = card.querySelector('.card-media');
-      var img = card.querySelector('.card-media img');
-      if (media && img) {
-        gsap.fromTo(media,
-          { clipPath: 'inset(0 0 100% 0)' },
-          {
-            clipPath: 'inset(0 0 0% 0)', duration: 1.1, ease: 'power4.out',
-            delay: (i % 3) * 0.06,
-            scrollTrigger: { trigger: card, start: 'top 88%' }
-          });
-        gsap.fromTo(img,
-          { scale: 1.18 },
-          {
-            scale: 1.02, duration: 1.4, ease: 'power3.out',
-            delay: (i % 3) * 0.06,
-            scrollTrigger: { trigger: card, start: 'top 88%' }
-          });
-      }
-    });
-
-    // intro statement — word-by-word rise
-    var split = document.querySelector('[data-split]');
-    if (split) {
-      var html = '';
-      split.childNodes.forEach(function (node) {
-        if (node.nodeType === 3) {
-          node.textContent.split(/\s+/).forEach(function (w) {
-            if (w) html += '<span class="word"><i>' + w + '</i></span> ';
-          });
-        } else if (node.nodeType === 1) {
-          var cls = node.className ? ' class="' + node.className + '"' : '';
-          node.textContent.split(/\s+/).forEach(function (w) {
-            if (w) html += '<span class="word"><i' + cls + '>' + w + '</i></span> ';
-          });
-        }
-      });
-      split.innerHTML = html;
-      gsap.fromTo(split.querySelectorAll('.word i'),
-        { yPercent: 110 },
-        {
-          yPercent: 0, duration: 0.8, ease: 'power4.out', stagger: 0.028,
-          scrollTrigger: { trigger: split, start: 'top 80%' }
-        });
-    }
-  }
 
 })();
 </script>

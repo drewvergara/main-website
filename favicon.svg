@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>DV</title>
+  <rect width="64" height="64" fill="#2222E6"/>
+  <path fill="#EDEDEA" fill-rule="evenodd" d="M10,9H21Q30.5,9 30.5,18.5V45.5Q30.5,55 21,55H10ZM17.5,16.5V47.5H20.5Q23,47.5 23,45V19Q23,16.5 20.5,16.5Z"/>
+  <path fill="#EDEDEA" d="M32.5,9H40.3L43.6,39L46.9,9H54.5L48.2,55H38.8Z"/>
+</svg>
