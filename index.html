@@ -857,7 +857,7 @@ a:focus-visible,button:focus-visible{
       // just enough to stay readable; otherwise it stays centred.
       var dock = document.querySelector('.dock');
       var dockTop = dock ? dock.getBoundingClientRect().top - hero.getBoundingClientRect().top : h;
-      var headRoom = 96;  // keep clear of the fixed header and the hint line
+      var headRoom = 114;  // keep clear of the fixed header and the hint line
       var cover = 0.06;  // share of the lower line the row may float over; more and the E reads as an F
       if (dock) size = Math.min(size, Math.floor((dockTop - headRoom) / (1.81 - 0.94 * cover)));
       tctx.font = size + 'px Anton, Impact, sans-serif';
