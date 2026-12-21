@@ -1,0 +1,14 @@
+# Deploy credentials and local deploy state
+.env.deploy
+.deploy/
+
+# macOS / editor noise
+.DS_Store
+**/.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json

@@ -1,0 +1,14 @@
+# Files and folders that must never be uploaded to the live site.
+# One glob per line; matches the path itself or any parent folder.
+# .git, .env.deploy, deploy.py, .DS_Store and friends are always excluded.
+README.md
+*.psd
+*.sketch
+*.fig
+*.log
+*.swp
+Thumbs.db
+
+# Server-only folders. They live on the host but not in this repo, so the
+# deploy must leave them alone instead of deleting them.
+share

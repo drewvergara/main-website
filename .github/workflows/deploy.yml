@@ -1,0 +1,49 @@
+# Deploy drewvergara.com whenever main changes.
+#
+# Runs the same deploy.py used locally, so the incremental sync and the
+# server-side manifest behave identically. FTP credentials come from
+# repository secrets (Settings > Secrets and variables > Actions):
+#   FTP_HOST, FTP_USER, FTP_PASS, FTP_REMOTE_DIR, and optionally FTP_PORT.
+#
+# "Run workflow" in the Actions tab deploys by hand, with optional flags
+# (for example "--no-delete" or "--full").
+
+name: Deploy to drewvergara.com
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      extra_args:
+        description: "Extra deploy.py flags (e.g. --no-delete, --full)"
+        required: false
+        default: ""
+
+# One deploy at a time; a newer push waits for the running one to finish.
+concurrency:
+  group: deploy-drewvergara-com
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_PORT: ${{ secrets.FTP_PORT }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASS: ${{ secrets.FTP_PASS }}
+      FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
+      EXTRA_ARGS: ${{ github.event.inputs.extra_args }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show deploy plan
+        run: python3 deploy.py --status
+
+      - name: Deploy
+        run: python3 deploy.py --yes $EXTRA_ARGS
