@@ -146,9 +146,11 @@ a:focus-visible,button:focus-visible{
   height:100svh;
   min-height:540px;
   overflow:hidden;
-  /* work-row tile width: nine tiles across most of the page, capped by
-     height so the row never grows tall enough to bury the name */
-  --tile:clamp(5.25rem, min(calc((100vw - 2 * var(--gutter) - 16px) / 9), 13svh), 8.75rem);
+  /* work-row tile width: the tiles share the width of the page, capped by
+     height so the row never grows tall enough to bury the name; below the
+     minimum size the row scrolls sideways instead of shrinking further */
+  --tiles:9; /* how many tiles are in the row */
+  --tile:clamp(5.25rem, min(calc((100vw - 2 * var(--gutter) - 16px) / var(--tiles)), 13svh), 8.75rem);
   /* height the row and the lede take up at the bottom of the hero */
   --dock-space:calc(1.25rem + 4.2 * clamp(.95rem, 1.4vw, 1.1rem) + 1.1rem + var(--tile) * 1.25 + 3.6rem);
 }
@@ -232,7 +234,7 @@ a:focus-visible,button:focus-visible{
   display:flex;
   gap:2px;
   list-style:none;
-  /* scrolls sideways only when nine tiles cannot fit */
+  /* scrolls sideways whenever the tiles do not all fit */
   overflow-x:auto;
   padding:8px var(--gutter) 0;
   scroll-snap-type:x proximity;
@@ -279,10 +281,13 @@ a:focus-visible,button:focus-visible{
 }
 .dock .t-name,
 .dock .t-kind{
-  /* centred and never wrapped: a long name may overhang its tile slightly */
-  display:flex;
-  justify-content:center;
-  white-space:nowrap;
+  /* centred under the tile; a caption may overhang it by a few pixels, and
+     wraps onto a second line rather than run into its neighbour */
+  display:block;
+  width:calc(100% + 12px);
+  margin-left:-6px;
+  text-align:center;
+  text-wrap:balance;
   font-size:clamp(.6875rem, calc(var(--tile) * .135), .8125rem);
   line-height:1.4;
 }
@@ -419,44 +424,46 @@ a:focus-visible,button:focus-visible{
 
     <p class="hero-hint mono">The ink is live — go ahead, touch it</p>
 
-    <!-- WORK ROW — films first, then products and motion -->
+    <!-- WORK ROW — deliberately mixed: games, films, AI and brand work alternate,
+         and so do dark and light, warm and cool tiles.
+         Adding or removing a tile? Update --tiles in the .hero rule to match. -->
     <nav class="dock" id="work" aria-label="Selected work">
       <ul>
-        <li style="--i:0"><a href="https://www.youtube.com/watch?v=DD882Ol-4ho" target="_blank" rel="noopener">
+        <li style="--i:0"><a href="https://store.steampowered.com/app/5461500/Football_Bside/" target="_blank" rel="noopener">
+          <img src="images/tiles/football-bside.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Football B-side</span><span class="t-kind">Arcade football</span>
+        </a></li>
+        <li style="--i:1"><a href="https://www.youtube.com/watch?v=DD882Ol-4ho" target="_blank" rel="noopener">
           <img src="images/tiles/wander.jpg" width="512" height="640" alt="" />
           <span class="t-name">W A N D E R</span><span class="t-kind">AI short film</span>
         </a></li>
-        <li style="--i:1"><a href="https://www.youtube.com/watch?v=_Bh9xMpLlfc" target="_blank" rel="noopener">
+        <li style="--i:2"><a href="https://arithmetry.com/" target="_blank" rel="noopener">
+          <img src="images/tiles/arithmetry.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Arithmetry</span><span class="t-kind">Artificial Intelligence</span>
+        </a></li>
+        <li style="--i:3"><a href="https://offekt.com/#starfall-ronin" target="_blank" rel="noopener">
+          <img src="images/tiles/starfall-ronin.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Starfall Ronin</span><span class="t-kind">Shoot 'em up</span>
+        </a></li>
+        <li style="--i:4"><a href="https://www.youtube.com/watch?v=mxXu8hUMbSM" target="_blank" rel="noopener">
+          <img src="images/tiles/philippines.jpg" width="512" height="640" alt="" />
+          <span class="t-name">The Philippines</span><span class="t-kind">AI short film</span>
+        </a></li>
+        <li style="--i:5"><a href="https://apps.apple.com/us/app/crossable-daily-nonograms/id6799299838" target="_blank" rel="noopener">
+          <img src="images/tiles/crossable.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Crossable</span><span class="t-kind">Puzzle game</span>
+        </a></li>
+        <li style="--i:6"><a href="https://www.youtube.com/watch?v=_Bh9xMpLlfc" target="_blank" rel="noopener">
           <img src="images/tiles/jenny.jpg" width="512" height="640" alt="" />
           <span class="t-name">Jenny</span><span class="t-kind">AI short film</span>
         </a></li>
-        <li style="--i:2"><a href="https://www.youtube.com/watch?v=mxXu8hUMbSM" target="_blank" rel="noopener">
-          <img src="images/tiles/philippines.jpg" width="512" height="640" alt="" />
-          <span class="t-name">The Philippines</span><span class="t-kind">AI film</span>
+        <li style="--i:7"><a href="https://offekt.com/#uptown-altura" target="_blank" rel="noopener">
+          <img src="images/tiles/uptown-altura.jpg" width="512" height="640" alt="" />
+          <span class="t-name">Uptown Altura</span><span class="t-kind">Tower sim</span>
         </a></li>
-        <li style="--i:3"><a href="http://www.selfieshirt.co" target="_blank" rel="noopener">
-          <img src="images/tiles/selfieshirt.jpg" width="512" height="640" alt="" />
-          <span class="t-name">SelfieShirt</span><span class="t-kind">Mobile app</span>
-        </a></li>
-        <li style="--i:4"><a href="http://www.bruceleetea.com" target="_blank" rel="noopener">
-          <img src="images/tiles/brucetea.jpg" width="512" height="640" alt="" />
-          <span class="t-name">Bruce Lee Tea</span><span class="t-kind">E-commerce</span>
-        </a></li>
-        <li style="--i:5"><a href="http://www.vizio.com" target="_blank" rel="noopener">
+        <li style="--i:8"><a href="https://www.vizio.com" target="_blank" rel="noopener">
           <img src="images/tiles/vizio.jpg" width="512" height="640" alt="" />
           <span class="t-name">Vizio</span><span class="t-kind">Brand</span>
-        </a></li>
-        <li style="--i:6"><a href="http://www.kilterboard.com" target="_blank" rel="noopener">
-          <img src="images/tiles/kilterboard.jpg" width="512" height="640" alt="" />
-          <span class="t-name">Kilter Board</span><span class="t-kind">Product</span>
-        </a></li>
-        <li style="--i:7"><a href="http://vimeo.com/65981741" target="_blank" rel="noopener">
-          <img src="images/tiles/nfl.jpg" width="512" height="640" alt="" />
-          <span class="t-name">NFL</span><span class="t-kind">Motion</span>
-        </a></li>
-        <li style="--i:8"><a href="http://vimeo.com/52040820" target="_blank" rel="noopener">
-          <img src="images/tiles/dunktank.jpg" width="512" height="640" alt="" />
-          <span class="t-name">Dunk Tank</span><span class="t-kind">Motion</span>
         </a></li>
       </ul>
     </nav>
@@ -777,8 +784,16 @@ a:focus-visible,button:focus-visible{
   // stop the browser's own image/link drag from hijacking the gesture
   row.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-  // a wheel or trackpad scroll takes over from a glide in progress
-  row.addEventListener('wheel', function () { if (raf && pull === 0) stop(); }, { passive: true });
+  // A wheel or trackpad scroll takes over from a glide in progress, and an
+  // up/down mouse wheel moves the row sideways (the page itself never scrolls).
+  row.addEventListener('wheel', function (e) {
+    if (e.ctrlKey) return;               // pinch-zoom
+    if (pull === 0) { stop(); measure(); }
+    if (max <= 1 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? row.clientWidth : 1;
+    row.scrollLeft += e.deltaY * unit;
+    e.preventDefault();
+  }, { passive: false });
 
   row.classList.add('has-physics');
   measure();
