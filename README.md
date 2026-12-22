@@ -9,7 +9,6 @@ build step; the repo root is the web root of https://drewvergara.com.
 | --- | --- |
 | `index.html` | The site: one page, styles and scripts inline. |
 | `images/tiles/` | The nine 4:5 tiles shown in the work row. |
-| `images/` | Full-size images that six of the tiles were cropped from. The page itself does not load them. |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | The DV site icon: vector, classic (16/32/48px) and iOS home screen. |
 | `deploy.py`, `.deployignore` | FTP deploy script and its skip list. |
 | `.github/workflows/deploy.yml` | Deploys on every push to `main`. |
