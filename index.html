@@ -111,7 +111,8 @@ a:focus-visible,button:focus-visible{
   line-height:1;
 }
 .brand sup{font-family:var(--mono);font-size:.55em;color:var(--ultra)}
-.site-nav{display:flex;gap:1.75rem}
+/* centred on the page itself, whatever the widths of the mark and the status */
+.site-nav{display:flex;gap:1.75rem;position:absolute;left:50%;transform:translateX(-50%)}
 .site-nav a{position:relative;padding:.2rem 0}
 .site-nav a::after{
   content:"";
@@ -401,7 +402,7 @@ a:focus-visible,button:focus-visible{
 <header class="site-head">
   <a class="brand" href="#top" aria-label="Drew Vergara — home">DV<sup>®</sup></a>
   <nav class="site-nav mono" aria-label="Primary">
-    <a href="#about" data-panel>About</a>
+    <a href="#about" data-panel>About Me</a>
   </nav>
   <p class="head-status mono"><i class="dot" aria-hidden="true"></i><span>Always Curious. Open to Collab</span></p>
 </header>
